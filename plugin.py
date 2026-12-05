@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
+import httpx
 from xb_svcb_plugin import Plugin
 
 API_URL = "https://api.yaohud.cn/api/v5/yingshi"
@@ -40,22 +38,25 @@ def _request_api(params: dict[str, Any]) -> dict[str, Any]:
     if not _text(query.get("msg")):
         raise ValueError("请填写动漫搜索关键词")
 
-    url = API_URL + "?" + urlencode(query)
-    request = Request(
-        url,
-        headers={
-            "Accept": "application/json,text/plain,*/*",
-            "User-Agent": "XB-SVCB xb_dm Plugin/1.0",
-        },
-    )
     try:
-        with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            raw = response.read().decode("utf-8", "replace")
-    except HTTPError as exc:
-        raise RuntimeError(f"影视 API 请求失败：HTTP {exc.code}") from exc
-    except URLError as exc:
-        reason = getattr(exc, "reason", exc)
-        raise RuntimeError(f"影视 API 网络错误：{reason}") from exc
+        with httpx.Client(
+            http2=True,
+            follow_redirects=True,
+            timeout=TIMEOUT_SECONDS,
+            headers={
+                "Accept": "application/json,text/plain,*/*",
+                "User-Agent": "XB-SVCB xb_dm Plugin/1.0",
+            },
+        ) as client:
+            response = client.get(API_URL, params=query)
+            response.raise_for_status()
+            raw = response.content.decode("utf-8", "replace")
+    except httpx.HTTPStatusError as exc:
+        raise RuntimeError(f"影视 API 请求失败：HTTP {exc.response.status_code}") from None
+    except httpx.TimeoutException:
+        raise RuntimeError("影视 API 网络错误：请求超时") from None
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"影视 API 网络错误：{type(exc).__name__}") from None
 
     try:
         payload = json.loads(raw)

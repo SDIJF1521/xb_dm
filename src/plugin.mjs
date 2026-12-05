@@ -1,10 +1,10 @@
 import { plugin, writeManifest } from '@xb-svcb/plugin-sdk'
 
 const app = plugin('com.xbsvcb.xb_dm', 'xb_dm', '1.0.0')
-  .hybrid('plugin.py')
+  .hybrid('plugin.py', { requirements: 'requirements.txt' })
   .frontendEntry('dist/frontend/index.html')
   .description('使用妖狐影视 API 搜索动漫、读取剧集并在独立前端页面中播放。')
-  .author('XB Test')
+  .author('XB 动漫插件')
   .permission('network')
   .page('home', '动漫观看', {
     description: '搜索动漫，选择资源站和结果序号后读取播放链接。',

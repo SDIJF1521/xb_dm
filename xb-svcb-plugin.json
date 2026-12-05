@@ -3,10 +3,11 @@
   "name": "xb_dm",
   "version": "1.0.0",
   "description": "使用妖狐影视 API 搜索动漫、读取剧集并在独立前端页面中播放。",
-  "author": "XB Test",
+  "author": "XB 动漫插件",
   "runtime": "hybrid",
   "python": {
     "environment": "isolated",
+    "requirements": "requirements.txt",
     "entry": "plugin.py"
   },
   "frontend": {
