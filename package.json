@@ -1,0 +1,21 @@
+{
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build:manifest": "node src/plugin.mjs",
+    "build:frontend": "vite build",
+    "build": "npm run build:frontend && npm run build:manifest",
+    "dev": "vite",
+    "check": "node --check src/plugin.mjs && node --check frontend/src/main.js",
+    "validate": "npm run check && npm run build && xb-plugin validate .",
+    "pack": "npm run validate && xb-plugin pack . ./xb_dm.xbplugin"
+  },
+  "devDependencies": {
+    "@xb-svcb/plugin-sdk": "file:../../plugin-sdk",
+    "vite": "^8.0.8",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}
